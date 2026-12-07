@@ -102,9 +102,13 @@ Le mani della card ufficiale della National Mah Jongg League **non si possono ri
 
 ## 7. Stato del manoscritto
 
-- [x] Introduzione: *How to Use This Book*
-- [x] Capitolo 1: *Meet the Tiles*
-- [ ] Capitoli 2–16
-- [ ] Practice Card (va disegnata prima dei capitoli 3–16)
-- [ ] 150 mani di allenamento con soluzioni
-- [ ] Revisione tecnica di un'insegnante esperta
+- [x] Manoscritto completo: introduzione, 16 capitoli, 3 parti, appendici (dalla Practice Card alla card ufficiale, glossario, riferimento rapido, registro partite, soluzioni)
+- [x] Practice Card originale (25 mani) → `design/card.py`
+- [x] 190 esercizi con soluzioni commentate
+- [x] Design C "Bright & Playful", tessere originali, schemi illustrati
+- [x] PDF interno 7×9 in (129 pagine) e copertina fronte → `build/`
+- [ ] Revisione tecnica di un'insegnante esperta di American Mahjong
+- [ ] Editing madrelingua USA
+- [ ] Copertina completa (fronte + dorso + retro) dopo il numero di pagine definitivo; ISBN
+
+**Per rigenerare il PDF:** `cd design && python3 build.py && python3 cover.py`
