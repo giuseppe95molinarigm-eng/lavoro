@@ -116,7 +116,7 @@ def build_html(pages=None):
         f'<div class="toc-{k}"><span>{H.escape(t)}</span><span class="dots"></span><span class="pg">{pages.get(i, "")}</span></div>' for k, t, i in toc)
     css = (ROOT / "design" / "book.css").read_text()
     front = (ROOT / "design" / "front.html").read_text().replace("{{TOC}}", toc_html)
-    return f"<!doctype html><html><head><meta charset='utf-8'><style>{css}</style></head><body>{front}{''.join(sections)}</body></html>"
+    return f"<!doctype html><html><head><meta charset='utf-8'><title>American Mahjong for Beginners!</title><meta name='author' content='Claire V. Hollis'><style>{css}</style></head><body>{front}{''.join(sections)}</body></html>"
 
 def render(html_path, pdf_path):
     js = f"""const {{chromium}}=require('playwright');(async()=>{{const b=await chromium.launch();const p=await b.newPage();
@@ -143,3 +143,8 @@ if __name__ == "__main__":
     if pages2 != pages:
         hp.write_text(build_html(pages2)); render(hp, pdf)
     print("pages:", n)
+    from pypdf import PdfWriter
+    w = PdfWriter(clone_from=str(pdf))
+    w.add_metadata({'/Title': 'American Mahjong for Beginners!', '/Author': 'Claire V. Hollis',
+                    '/Subject': 'Learn It Right. Play It Strong.'})
+    w.write(str(pdf))

@@ -107,6 +107,8 @@ tr:nth-child(even) td { background: #F8F6FF; }
 .title-page .tin { position: relative; padding-top: 2.2in; }
 .title-page h1 { font-size: 38pt; font-weight: 900; margin: 0; line-height: 1; }
 .title-page .sub { color: var(--a); font-family: 'Inter Display'; font-weight: 900; font-size: 22pt; margin-top: 6pt; }
+.title-page .author { font-family: 'Inter Display'; font-weight: 800; font-size: 14pt; letter-spacing: 1.5px; color: var(--ink); margin-top: 1.6in; }
+.title-page .author::before { content: ''; display: block; width: 0.6in; height: 3px; background: var(--a2, #FF8A5B); margin: 0 auto 10pt; border-radius: 2px; }
 .title-page .tag { font-size: 11pt; font-weight: 600; margin-top: 14pt; color: var(--ink); }
 .copyright { font-size: 8pt; color: var(--mute); padding-top: 4.6in; line-height: 1.5; }
 .toc h1 { font-weight: 900; font-size: 30pt; margin: 0 0 14pt; }
@@ -141,3 +143,5 @@ tr:nth-child(even) td { background: #F8F6FF; }
 .pcard.full .csec { margin: 2pt 0 0; padding: 1pt 6pt; }
 .pcard.full .cgroups { font-size: 10pt; }
 .pcard.full .pcard-head { padding-bottom: 2pt; }
+
+.signoff { font-family: 'Inter Display'; font-weight: 800; font-style: italic; font-size: 13pt; color: var(--a); text-align: right; margin-top: 4pt; }

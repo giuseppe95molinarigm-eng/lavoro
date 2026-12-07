@@ -85,3 +85,7 @@ Before you start, check every statement that is true for you today.
 **6–8 checks:** Take the Level 2 Checkpoint at the end of Chapter 7. If you pass, jump to Part Two.
 
 Wherever you start, come back to this page when you finish the book. Every box will be checked, and you'll be a very different player.
+
+Happy playing, and see you at the table!
+
+<div class="signoff" markdown="0">Claire V. Hollis</div>
