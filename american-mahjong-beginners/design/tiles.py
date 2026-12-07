@@ -57,7 +57,7 @@ def _craks(n):
 def _index(txt, color):
     return f'<text x="7" y="15" font-family="{SANS}" font-weight="800" font-size="11" fill="{color}">{txt}</text>'
 
-def tile_svg(code, w=40, back="#0F5257", highlight=None, label=None):
+def tile_svg(code, w=40, back="#1F6B43", highlight=None, label=None):
     """Return an inline SVG for one tile. highlight: CSS color for a glowing outline."""
     h = w * 82 / 60
     body = ""
@@ -96,7 +96,7 @@ def tile_svg(code, w=40, back="#0F5257", highlight=None, label=None):
     return (f'<svg class="tile" xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 64 86" width="{w}" height="{h:.0f}">'
             f'<rect x="1.5" y="6" width="57" height="74" rx="8" fill="{back}"/>{face}{body}{hl}</svg>')
 
-def tile_row(codes, w=40, back="#0F5257", gap=3, group_gap=12, caption=None):
+def tile_row(codes, w=40, back="#1F6B43", gap=3, group_gap=12, caption=None):
     """codes: string like '2B 2B 2B | 4C 4C'. A trailing * highlights the tile."""
     parts = []
     for grp in codes.split("|"):

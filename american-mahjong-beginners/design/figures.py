@@ -1,14 +1,14 @@
 """SVG diagrams for the book (theme C: Bright & Playful)."""
 from tiles import tile_svg
 
-P, A, INK, MUTE = "#5B3FD1", "#FF8A5B", "#2A2340", "#8A86A0"
+P, A, INK, MUTE = "#B3121B", "#D4920B", "#2B1B16", "#9A8A7E"
 FONT = "Inter, sans-serif"
 
 def _seat_positions(cx, cy, d):
     # You (bottom), Right, Across (top), Left
     return {"bottom": (cx, cy + d), "right": (cx + d, cy), "top": (cx, cy - d), "left": (cx - d, cy)}
 
-def _rack(x, y, horizontal, color="#E7E0FF", w=120, h=16):
+def _rack(x, y, horizontal, color="#F7E1DA", w=120, h=16):
     if horizontal:
         return f'<rect x="{x-w/2}" y="{y-h/2}" width="{w}" height="{h}" rx="6" fill="{color}" stroke="{P}" stroke-width="1.5"/>'
     return f'<rect x="{x-h/2}" y="{y-w/2}" width="{h}" height="{w}" rx="6" fill="{color}" stroke="{P}" stroke-width="1.5"/>'
@@ -21,7 +21,7 @@ def seating():
     W, H = 460, 380
     cx, cy = 230, 185
     s = [f'<svg viewBox="0 0 {W} {H}" width="100%" xmlns="http://www.w3.org/2000/svg">', _arrowdefs("arr", A)]
-    s.append(f'<rect x="{cx-95}" y="{cy-95}" width="190" height="190" rx="22" fill="#D9F2E6"/>')
+    s.append(f'<rect x="{cx-95}" y="{cy-95}" width="190" height="190" rx="22" fill="#E3F0E6"/>')
     pos = _seat_positions(cx, cy, 120)
     names = {"bottom": ("EAST", "the dealer · you"), "right": ("SOUTH", "East's right"), "top": ("WEST", "across from East"), "left": ("NORTH", "East's left")}
     for k, (x, y) in pos.items():
@@ -48,7 +48,7 @@ def wall():
     tw, th = 11, 13
     side = 19 * tw
     x0, y0 = 40, 40
-    s.append(f'<rect x="{x0-24}" y="{y0-24}" width="{side+48}" height="{side+48}" rx="20" fill="#D9F2E6"/>')
+    s.append(f'<rect x="{x0-24}" y="{y0-24}" width="{side+48}" height="{side+48}" rx="20" fill="#E3F0E6"/>')
     def strip(x, y, horiz, step):
         out = []
         for i in range(19):
@@ -83,10 +83,10 @@ def _mini_pass(direction, label, num, blind=False):
     W, H = 150, 186
     cx, cy = 75, 82
     s = [f'<svg viewBox="0 0 {W} {H}" width="100%" xmlns="http://www.w3.org/2000/svg">', _arrowdefs(f"m{label}{num}", A)]
-    s.append(f'<rect x="{cx-38}" y="{cy-38}" width="76" height="76" rx="12" fill="#D9F2E6"/>')
+    s.append(f'<rect x="{cx-38}" y="{cy-38}" width="76" height="76" rx="12" fill="#E3F0E6"/>')
     pos = _seat_positions(cx, cy, 56)
     for k, (x, y) in pos.items():
-        col = "#FFD8C8" if k == direction else ("#5B3FD1" if k == "bottom" else "#E7E0FF")
+        col = "#FBE3B8" if k == direction else ("#B3121B" if k == "bottom" else "#F7E1DA")
         s.append(_rack(x, y, k in ("top", "bottom"), col, 52, 10))
     s.append(f'<text x="{cx}" y="{cy+80}" text-anchor="middle" font-family="{FONT}" font-size="8.5" font-weight="700" fill="{P}">YOU</text>')
     end = {"right": (cx + 44, cy + 6), "top": (cx, cy - 44), "left": (cx - 44, cy + 6)}[direction]
@@ -113,9 +113,9 @@ def ladder(active=0):
         h = 26 + i * 16
         y = H - 22 - h
         on = active and i < active
-        fill = P if on or not active else "#E7E0FF"
+        fill = P if on or not active else "#F7E1DA"
         if not active:
-            fill = ["#C9BDF7", "#A894F0", "#8A6CE6", "#7154DC", P][i]
+            fill = ["#DDB3A6", "#D98C80", "#C9302C", "#9E1A1A", P][i]
         s.append(f'<rect x="{x}" y="{y}" width="74" height="{h}" rx="10" fill="{fill}"/>')
         s.append(f'<text x="{x+37}" y="{y+18}" text-anchor="middle" font-family="{FONT}" font-weight="900" font-size="14" fill="#fff">{i+1}</text>')
         s.append(f'<text x="{x+37}" y="{H-6}" text-anchor="middle" font-family="{FONT}" font-weight="700" font-size="10" fill="{INK}">{n}</text>')
@@ -125,7 +125,7 @@ def ladder(active=0):
 def joker_swap():
     t = lambda c, w=40: tile_svg(c, w, P)
     return (f'<div class="fig-swap"><div class="swap-col"><div class="swap-lab">Sam\'s exposure on the table</div>'
-            f'<div class="tiles-inline">{t("5D")}{t("5D")}{t("J",40).replace("<svg", "<svg style=\'outline:3px solid #FF8A5B;border-radius:6px\'")}</div></div>'
+            f'<div class="tiles-inline">{t("5D")}{t("5D")}{t("J",40).replace("<svg", "<svg style=\'outline:3px solid #D4920B;border-radius:6px\'")}</div></div>'
             f'<div class="swap-arrow">⇄</div>'
             f'<div class="swap-col"><div class="swap-lab">Your natural tile</div><div class="tiles-inline">{t("5D")}</div></div></div>'
             f'<div class="tcap">On your turn, put your 5 Dot on Sam\'s exposure and take the Joker into your rack.</div>')

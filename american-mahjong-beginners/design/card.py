@@ -48,7 +48,7 @@ CARD = [
  ]),
 ]
 
-CARD_COLORS = {"g": "#1E9E5A", "r": "#E0383E", "b": "#2C6FD6", "k": "#2A2340"}
+CARD_COLORS = {"g": "#1E9E5A", "r": "#E0383E", "b": "#2C6FD6", "k": "#2B1B16"}
 
 def hand_by_id(hid):
     for sec, hands in CARD:

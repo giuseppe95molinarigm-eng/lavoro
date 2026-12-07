@@ -111,4 +111,4 @@ Le mani della card ufficiale della National Mah Jongg League **non si possono ri
 - [ ] Editing madrelingua USA
 - [ ] Copertina completa (fronte + dorso + retro) dopo il numero di pagine definitivo; ISBN
 
-**Per rigenerare il PDF:** `cd design && python3 build.py && python3 cover.py`
+**Per rigenerare:** `cd design && python3 build.py && python3 cover_wrap.py` (interno 6x9 + copertina completa in `build/cover/`). Formato 6x9 in, abbondanza 0,125 in; dorso calcolato su carta IngramSpark standard color 50# (0,002252 in/pagina): verificarlo con il template IngramSpark dopo l'assegnazione dell'ISBN.

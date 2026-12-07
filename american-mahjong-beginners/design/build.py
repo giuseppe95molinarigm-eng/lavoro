@@ -1,4 +1,4 @@
-"""Build the book: manuscript/*.md  ->  HTML  ->  PDF (7 x 9 in), theme C."""
+"""Build the book: manuscript/*.md  ->  HTML  ->  PDF (6 x 9 in), theme C Imperial."""
 import re, sys, json, subprocess, pathlib, html as H
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import markdown
@@ -10,7 +10,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 MS = ROOT / "manuscript"
 OUT = ROOT / "build"
 OUT.mkdir(exist_ok=True)
-BACK = "#5B3FD1"
+BACK = "#1F6B43"
+# one gold Greek-key (huiwen) cell, repeated horizontally on part pages
+MEANDER = ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'>"
+           "<rect width='24' height='24' fill='none'/>"
+           "<path d='M1 1H23M1 23H23M4 20V4H20V17H8V8H16V13H12' fill='none' stroke='%23E8B21A' stroke-width='2'/></svg>")
 LEVELS = ["Newcomer", "Player", "Contender", "Strong Player", "Shark"]
 
 BOX = {"habit": "★ Strong Player Habit", "trap": "⚠ Beginner Trap", "key": "● Key Idea", "drill": "✎ Drill",
@@ -114,7 +118,8 @@ def build_html(pages=None):
     pages = pages or {}
     toc_html = "".join(
         f'<div class="toc-{k}"><span>{H.escape(t)}</span><span class="dots"></span><span class="pg">{pages.get(i, "")}</span></div>' for k, t, i in toc)
-    css = (ROOT / "design" / "book.css").read_text()
+    css = (ROOT / "design" / "book.css").read_text().replace("url(fonts/", f"url(file://{ROOT}/design/fonts/")
+    css = f':root {{ --meander: url("data:image/svg+xml;utf8,{MEANDER}"); }}\n' + css
     front = (ROOT / "design" / "front.html").read_text().replace("{{TOC}}", toc_html)
     return f"<!doctype html><html><head><meta charset='utf-8'><title>American Mahjong for Beginners!</title><meta name='author' content='Claire V. Hollis'><style>{css}</style></head><body>{front}{''.join(sections)}</body></html>"
 
