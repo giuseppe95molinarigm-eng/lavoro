@@ -14,6 +14,13 @@ Wall: **19 long × 2 high** per player. East rolls two dice, counts from the rig
 
 <div class="qref" markdown="1">
 
+### Reading the card
+Every hand = **14 tiles**. Same color = same suit; colors never name a suit. Black = no suit. **X** = exposures allowed, **C** = concealed. **Dragons and suits:** Green = Bams, Red = Craks, White (Soap) = Dots. Soap as a **zero** (2026) goes with any suit. Groups: pair 2, pung 3, kong 4, quint 5, sextet 6.
+
+</div>
+
+<div class="qref" markdown="1">
+
 ### The Charleston
 **First (required):** Right → Across → Left (blind pass allowed on Left).
 **Second (optional, anyone can stop it):** Left → Across → Right (blind pass allowed on Right).
@@ -33,7 +40,7 @@ Draw → rack → **Joker scan** → discard and name it. Play moves to the **ri
 <div class="qref" markdown="1">
 
 ### Jokers
-Only in groups of **3 or more**. Never in singles or pairs. Never passed. A discarded Joker can't be called. Swap a real tile for a Joker in any exposure, on your turn.
+Only in groups of **3 or more** (pung, kong, quint, sextet). Never in singles or pairs. Never passed. A discarded Joker can't be called. Swap a real tile for a Joker in any exposure, on your turn.
 
 </div>
 
@@ -47,6 +54,6 @@ Only in groups of **3 or more**. Never in singles or pairs. Never passed. A disc
 <div class="qref" markdown="1">
 
 ### The Strong Player Habits
-1 Sort your rack · 2 Count your tiles · 3 Scan by families · 4 Plan before you pass · 5 Say it, see it · 6 Jokers fill groups only · 7 Check twice, declare once · 8 Two-Hand Rule · 9 Stop when you're strong · 10 Joker scan · 11 Count to four · 12 Who does this help? · 13 Think on their turn · 14 A little every day · 15 New card, fresh start
+1 Sort your rack · 2 Count your tiles · 3 Scan by families · 4 Plan before you pass · 5 Say it, see it · 6 Jokers fill groups, not pairs · 7 Check twice, declare once · 8 Two-Hand Rule · 9 Stop when you're strong · 10 Joker scan · 11 Count to four · 12 Who could this tile help? · 13 Think on their turn · 14 A little every day · 15 New card, fresh start
 
 </div>
