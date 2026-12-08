@@ -73,7 +73,7 @@ title: Answer Key
 5. **No.** Only on your turn.
 6. **No.** A discarded Joker can't be called.
 7. **50.**
-8. **Not at all.** Singles and Pairs hands can't use Jokers. (You can't pass them either: discard them, or switch to a hand that uses them.)
+8. **Not at all.** Pairs and Singles hands can't use Jokers. (You can't pass them either: discard them, or switch to a hand that uses them.)
 9. **No.**
 10. **Yes, it's Mahjong!** 2-2-Joker, 4-4-4-Joker, 6-6-6, 8-8-8-Joker.
 
@@ -117,7 +117,7 @@ title: Answer Key
 2. **Yes.** Your 2 + 2 discarded = 4 Red Dragons visible. Nobody can swap for your Jokers.
 3. **Swap your 6 Bam for the Joker.**
 4. **Swap it into your own exposure and take your Joker back.**
-5. **Discard it.** It's useless for Singles and Pairs, and it's the safest discard.
+5. **Discard it.** It's useless for Pairs and Singles, and it's the safest discard.
 6. **Nobody can call it.**
 7. **No.** With the wall almost gone, finishing matters more than the bonus.
 8. **Any two of:** it locks you into a hand; it shows the table what you're collecting; Jokers in it can be stolen.
@@ -148,7 +148,7 @@ title: Answer Key
 3. **It gives away information**, and it's against the spirit of the game.
 4. **Thinking:** update your Fit Count, scan exposures, plan your discard.
 5. **Any three of:** stakes, how discarded Jokers are named, Mahjong in error, time to call, teaching games.
-6. **The six families of tiles** (Chapter 1), then open-hand practice games.
+6. **The five families of tiles** (Chapter 1), then open-hand practice games.
 
 ### Chapter 15: Practice Hands
 
@@ -178,7 +178,7 @@ title: Answer Key
 - **C2.** Swap your 7 Crak for the Joker in the exposure, then discard the 1 Dot (or the North). You're now 2 tiles away: two Green Dragons (or Jokers).
 - **C3.** **The 9 Bam.** Kongs of 2s and 8s in the same suit point to E-2, which still needs Flowers and pairs of 4s and 6s.
 - **C4.** Your hand is dead: only one 3 Crak is left and you need two. **Switch to T-2**: FFFF, 3333 in Bams, 66 in Craks, 9999 in Dots. You keep your Flowers and 3 Bams. Discard a 3 Dot.
-- **C5.** Discard it. Useless in Singles and Pairs, and it can't be called.
+- **C5.** Discard it. Useless in Pairs and Singles, and it can't be called.
 - **C6.** **Declare Mahjong now.** A certain win (50 from each player) beats a gamble on the last 8 Dot.
 
 **Section D**
@@ -190,6 +190,6 @@ title: Answer Key
 - **D6.** Defense: discard only safe tiles, and give up your hand if needed.
 
 ### Chapter 16: The Final Exam
-1. 152. · 2. Red. · 3. 14. · 4. Left, Across, Right. · 5. Any player. · 6. Only for the tile that wins the game. · 7. The player next in turn after the discarder. · 8. No. · 9. South pays 60, the others 30 each. · 10. Any two of: wrong tile count, exposures that don't match any hand, Mahjong in error with tiles exposed. · 11. They're in different suits. · 12. The White Dragon (Soap). · 13. Y-3, P-1, P-2 (all singles and pairs). · 14. Q-1. · 15. W-3. · 16. No: there's no 10. · 17. The number of your tiles that fit a given hand. · 18. Keep two target hands, pass tiles that fit neither, commit at the end of the First Charleston. · 19. Stop it. · 20. A pair is two-thirds of a pung: a gift. · 21. 9D 9D 9D: it can't be robbed. · 22. Yes: all four are visible. · 23. Swap it for the Joker on your turn. · 24. E-4: higher Fit Count, and your Jokers work in it. · 25. East and West. · 26. The pair is dead. Switch hands. · 27. Defense: safe discards only. · 28. Nobody can call it. · 29. Somewhat, yes. · 30. "Who could this tile help?"
+1. 152. · 2. Red. · 3. 14. · 4. Left, Across, Right. · 5. Any player. · 6. Only for the tile that wins the game. · 7. The player next in turn after the discarder. · 8. No. · 9. South pays 60, the others 30 each. · 10. Any two of: wrong tile count, exposures that don't match any hand, Mahjong in error with tiles exposed. · 11. They're in different suits. · 12. The White Dragon (Soap). · 13. Y-3, P-1, P-2 (all pairs and singles). · 14. Q-1. · 15. W-3. · 16. No: there's no 10. · 17. The number of your tiles that fit a given hand. · 18. Keep two target hands, pass tiles that fit neither, commit at the end of the First Charleston. · 19. Stop it. · 20. A pair is two-thirds of a pung: a gift. · 21. 9D 9D 9D: it can't be robbed. · 22. Yes: all four are visible. · 23. Swap it for the Joker on your turn. · 24. E-4: higher Fit Count, and your Jokers work in it. · 25. East and West. · 26. The pair is dead. Switch hands. · 27. Defense: safe discards only. · 28. Nobody can call it. · 29. Somewhat, yes. · 30. "Who could this tile help?"
 
 </div>
