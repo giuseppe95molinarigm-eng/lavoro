@@ -77,7 +77,7 @@ Le mani della card ufficiale della National Mah Jongg League **non si possono ri
 **PART THREE — TRAINING CAMP** (Livello 5)
 14. The 30-Day Training Plan: 15 minuti al giorno
 15. 150 Practice Hands: "What would you keep? What would you pass? What would you discard?"
-16. The Final Exam + attestato "Certified Strong Player" da staccare
+16. The Final Exam + attestato "Shark Award"
 
 **Back matter**
 - From the Practice Card to the Official Card: come applicare il metodo ogni nuovo anno
@@ -91,8 +91,8 @@ Le mani della card ufficiale della National Mah Jongg League **non si possono ri
 | Voce | Scelta |
 |---|---|
 | Lingua | Inglese USA (revisione di un editor madrelingua) |
-| Formato | 7 × 9 in, copertina rigida, rilegatura che si apre piatta |
-| Pagine | 208–240 |
+| Formato | 6 × 9 in, brossura (paperback), Standard Color 50# |
+| Pagine | 180 |
 | Colori | Quattro colori (le tessere devono essere riconoscibili) |
 | Prezzo | 24,99 $ |
 | Illustrazioni | Set di tessere originale, disegnato da noi in stile pulito e moderno |
@@ -102,13 +102,27 @@ Le mani della card ufficiale della National Mah Jongg League **non si possono ri
 
 ## 7. Stato del manoscritto
 
-- [x] Manoscritto completo: introduzione, 16 capitoli, 3 parti, appendici (dalla Practice Card alla card ufficiale, glossario, riferimento rapido, registro partite, soluzioni)
-- [x] Practice Card originale (25 mani) → `design/card.py`
-- [x] 190 esercizi con soluzioni commentate
-- [x] Design C "Bright & Playful", tessere originali, schemi illustrati
-- [x] PDF interno 7×9 in (129 pagine) e copertina fronte → `build/`
+- [x] Manoscritto completo e corretto dopo la revisione dei 5 lettori critici (`reviews/`): introduzione, 16 capitoli, 3 parti, appendici, risorse, indice analitico, nota sull'autrice
+- [x] Practice Card originale (25 mani), su doppia pagina + copia da ritagliare in fondo al libro → `design/card.py`
+- [x] Interno 6×9 in, 180 pagine, capitoli e parti su pagina dispari, nessun titolo o paragrafo isolato a fondo pagina
+- [x] Prestampa: abbondanza 0,125 in, font incorporati (nessun Type 3), PDF/X-3, testo nero solo K, copertura d'inchiostro ≤ 240%
+- [x] Copertina completa (fronte + dorso 0,3516 in + retro), PDF/X-3
+- [ ] ISBN e nome del marchio editoriale (da inserire nel copyright e nel codice a barre)
+- [ ] Template di copertina IngramSpark per verificare dorso e posizione del codice a barre
 - [ ] Revisione tecnica di un'insegnante esperta di American Mahjong
 - [ ] Editing madrelingua USA
-- [ ] Copertina completa (fronte + dorso + retro) dopo il numero di pagine definitivo; ISBN
+- [ ] Revisione legale dei testi su card e marchi
+- [ ] Copia di prova stampata
+- [ ] Immagine frontale in risoluzione più alta (l'originale arriva a circa 186 ppi nell'area delle tessere)
 
-**Per rigenerare:** `cd design && python3 build.py && python3 cover_wrap.py` (interno 6x9 + copertina completa in `build/cover/`). Formato 6x9 in, abbondanza 0,125 in; dorso calcolato su carta IngramSpark standard color 50# (0,002252 in/pagina): verificarlo con il template IngramSpark dopo l'assegnazione dell'ISBN.
+**File di stampa:** `build/American_Mahjong_for_Beginners_interior_PDFX.pdf` (interno) e `build/cover/American_Mahjong_for_Beginners_cover_6x9_PDFX.pdf` (copertina).
+
+**Per rigenerare:**
+```
+cd design
+python3 build.py
+python3 prepress.py ../build/American_Mahjong_for_Beginners_interior.pdf ../build/American_Mahjong_for_Beginners_interior_PDFX.pdf
+python3 cover_wrap.py
+python3 prepress.py ../build/cover/American_Mahjong_for_Beginners_cover_6x9.pdf ../build/cover/American_Mahjong_for_Beginners_cover_6x9_PDFX.pdf --bg cover_src/cover_bg_300ppi.png --no-black-text
+```
+Dorso calcolato su Standard Color 50# (512 pagine per pollice): verificarlo con il template IngramSpark dopo l'assegnazione dell'ISBN.

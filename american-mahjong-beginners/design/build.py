@@ -115,8 +115,17 @@ def opener(meta, idx):
     return (f'<section class="opener" id="s{idx}"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>'
             f'<div class="oin"><span class="marker">§S{idx}§</span><div class="pill">CHAPTER {num}</div><h1>{H.escape(title)}</h1>{lv}{lrn}</div></section>')
 
+def _fret():
+    # inline vector meander strip (a CSS pattern background makes Ghostscript rasterize the page)
+    unit = "<path d='M{x1} 1H{x23}M{x1} 23H{x23}M{x4} 20V4H{x20}V17H{x8}V8H{x16}V13H{x12}'/>"
+    n = 22
+    paths = "".join(unit.format(x1=24*i+1, x23=24*i+23, x4=24*i+4, x20=24*i+20, x8=24*i+8, x16=24*i+16, x12=24*i+12) for i in range(n))
+    return (f'<svg class="fret" viewBox="0 0 {24*n} 24" preserveAspectRatio="xMinYMid slice" '
+            f'fill="none" stroke="#E8B21A" stroke-width="2">{paths}</svg>')
+FRET = _fret()
+
 def part_page(meta, idx):
-    return (f'<section class="partpage" id="s{idx}"><div class="band"></div><div class="fret"></div>'
+    return (f'<section class="partpage" id="s{idx}"><div class="band"></div>{FRET}'
             f'<div class="ptitle"><span class="marker">§S{idx}§</span><div class="pill">PART {H.escape(meta.get("num",""))}</div>'
             f'<h1>{H.escape(meta.get("title",""))}</h1></div><div class="psub">{H.escape(meta.get("subtitle",""))}</div></section>')
 
@@ -230,7 +239,6 @@ def build_html(pages=None, pages_text=None, final=False):
     toc_html = "".join(
         f'<div class="toc-{k}"><span>{H.escape(t)}</span><span class="dots"></span><span class="pg">{pages.get(i, "")}</span></div>' for k, t, i in toc)
     css = (ROOT / "design" / "book.css").read_text().replace("url(fonts/", f"url(file://{ROOT}/design/fonts/")
-    css = f':root {{ --meander: url("data:image/svg+xml;utf8,{MEANDER}"); }}\n' + css
     front = (ROOT / "design" / "front.html").read_text().replace("{{TOC}}", toc_html)
     sections = [x.replace("{{CARDBLANK}}", CARD_INTRO if "card" in BLANKS else "") for x in sections]
     if final:

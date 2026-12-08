@@ -72,7 +72,7 @@ def card_html(cut=False):
     foot = ('<div class="pcard-foot"><b>X</b> = exposures allowed · <b>C</b> = concealed (no exposures) · Values in points<br>'
             'Same color = same suit · colors never name a suit · <b>Black</b> = no suit<br>'
             '<b>F</b> = Flower · <b>D</b> = Dragon · <b>0</b> = Soap (White Dragon) · Jokers only in groups of 3 or more</div>')
-    sub = ("Cut-out copy · cut along the dashed line, or photocopy" if cut
+    sub = ("Cut-out copy · cut along the outer border, or photocopy" if cut
            else "Training Edition · original to this book · use the current year in Year Hands")
     out = []
     for k, secs in enumerate(half, start=1):

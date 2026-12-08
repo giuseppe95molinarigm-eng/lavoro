@@ -19,7 +19,7 @@ SRC = D / "cover_src" / "front_user.webp"
 
 # --- print specs -----------------------------------------------------------
 TRIM_W, TRIM_H, BLEED = 6.0, 9.0, 0.125
-PPI_PAPER = 0.002252  # IngramSpark standard colour 50# white: inches per page. Check against their template.
+PPI_PAPER = 1 / 512   # IngramSpark Standard Color 50# white: inches per page. Confirm with the template IngramSpark generates for the ISBN.
 DPI = 96              # CSS px per inch
 
 def interior_pages():
@@ -44,7 +44,7 @@ def b64png(im):
 
 def piece(box, feather, scale=2, ellipse=False):
     im = Image.open(SRC).convert("RGB").crop(box)
-    im = im.resize((im.width * scale, im.height * scale), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.2, 60, 2))
+    im = im.resize((im.width * scale, im.height * scale), Image.LANCZOS)
     f = feather * scale
     m = Image.new("L", im.size, 0); d = ImageDraw.Draw(m)
     if ellipse:
@@ -59,12 +59,14 @@ CLOUD_L = piece((66, 466, 250, 574), feather=8, ellipse=True)
 CLOUD_R = piece((860, 466, 1044, 574), feather=8, ellipse=True)
 
 # --- vector helpers (px at 96 dpi, origin = panel's trim corner) -------------
-def fret_border(w, h, inset=21, step=22, col=GOLD):
+INSET = 42   # outer rule at 36 px = 0.375 in from trim and folds (POD trim/fold tolerance)
+
+def fret_border(w, h, inset=INSET, step=22, col=GOLD):
     """Chinese fret (huiwen) band, inset from the trim edge, between two rules."""
     def unit(x, y, rot):
         return (f'<path transform="translate({x:.1f},{y:.1f}) rotate({rot})" d="M0 0 H16 V16 H4 V6 H11 V11" '
                 f'fill="none" stroke="{col}" stroke-width="2.6" stroke-linecap="square"/>')
-    o = [f'<rect x="{inset-6}" y="{inset-6}" width="{w-2*inset+12}" height="{h-2*inset+12}" fill="none" stroke="{col}" stroke-width="2.2"/>',
+    o = ['<g class="fret">', f'<rect x="{inset-6}" y="{inset-6}" width="{w-2*inset+12}" height="{h-2*inset+12}" fill="none" stroke="{col}" stroke-width="2.2"/>',
          f'<rect x="{inset+22}" y="{inset+22}" width="{w-2*inset-44}" height="{h-2*inset-44}" fill="none" stroke="{col}" stroke-width="2.2"/>']
     nx = int((w - 2 * inset - 16) // step); sx = (w - 2 * inset - 16) / nx
     ny = int((h - 2 * inset - 16) // step); sy = (h - 2 * inset - 16) / ny
@@ -74,7 +76,7 @@ def fret_border(w, h, inset=21, step=22, col=GOLD):
     for i in range(1, ny):
         y = inset + i * sy
         o.append(unit(inset, y + 16, 270)); o.append(unit(w - inset, y, 90))
-    return "".join(o)
+    return "".join(o) + "</g>"
 
 def rays(cx, cy, n=48, r=900, col="#FFB347", op=0.10):
     import math
@@ -106,40 +108,49 @@ DEFS = (f'<defs><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">'
         f'<stop offset="1" stop-color="{RED_DK}"/></radialGradient></defs>')
 
 # --- FRONT -------------------------------------------------------------------
+TILE_W = W6 - 2 * (INSET + 22)      # inner width of the fret band
+TILE_H = TILE_W * (1140 - 578) / (1028 - 78)
+TY = 334
+
+def front_art():
+    """Background, glow, rays, tile illustration and clouds: rendered once to a flat 300 ppi image (no transparency in the PDF)."""
+    ty, tile_w, tile_h = TY, TILE_W, TILE_H
+    font = f"@font-face{{font-family:'Alfa Slab One';src:url(file://{D}/fonts/alfa-slab-one-latin-400-normal.woff2)}}"
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 {-BLEED*DPI} {W6+BLEED*DPI} {H9+2*BLEED*DPI}" '
+            f'width="{(W6+BLEED*DPI)}" height="{H9+2*BLEED*DPI}"><style>{font}</style>{DEFS}'
+            f'<rect x="-20" y="-20" width="{W6+40}" height="{H9+40}" fill="{RED_DK}"/>'
+            f'<rect x="-20" y="-20" width="{W6+40}" height="{H9+40}" fill="url(#soft)"/>'
+            f'<ellipse cx="{W6/2}" cy="{ty+tile_h*0.52}" rx="300" ry="260" fill="url(#glow)" opacity=".9"/>'
+            f'{rays(W6/2, ty + tile_h*0.5)}'
+            f'<image href="{TILES_IMG}" x="{(W6-tile_w)/2}" y="{ty}" width="{tile_w}" height="{tile_h}"/>'
+            f'{gold_title(["AMERICAN", "MAHJONG"], 70, 170, 77, 420)}'
+            f'<image href="{CLOUD_L}" x="{INSET+20}" y="266" width="86" height="51"/>'
+            f'<image href="{CLOUD_R}" x="{W6-INSET-106}" y="266" width="86" height="51"/></svg>')
+
 def front():
-    tile_w = W6 - 2 * 43            # inner width of the fret band
-    tile_h = tile_w * (1140 - 578) / (1028 - 78)
-    ty = 318
+    tile_w, tile_h, ty = TILE_W, TILE_H, TY
     svg = (f'<svg viewBox="0 {-BLEED*DPI} {W6+BLEED*DPI} {H9+2*BLEED*DPI}" '
            f'style="width:{TRIM_W+BLEED}in;height:{TOTAL_H}in">{DEFS}'
-           f'<rect x="-20" y="-20" width="{W6+40}" height="{H9+40}" fill="{RED_DK}"/>'
-           f'<rect x="-20" y="-20" width="{W6+40}" height="{H9+40}" fill="url(#soft)"/>'
-           f'<ellipse cx="{W6/2}" cy="{ty+tile_h*0.52}" rx="300" ry="260" fill="url(#glow)" opacity=".9"/>'
-           f'{rays(W6/2, ty + tile_h*0.5)}'
-           f'<image href="{TILES_IMG}" x="43" y="{ty}" width="{tile_w}" height="{tile_h}"/>'
-           f'<text x="{W6/2}" y="78" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="15" letter-spacing="2.2" fill="#fff">THE STEP-BY-STEP TRAINING METHOD</text>'
-           f'{gold_title(["AMERICAN", "MAHJONG"], 74, 158, 80, 452)}'
-           f'<image href="{CLOUD_L}" x="40" y="252" width="92" height="54"/>'
-           f'<image href="{CLOUD_R}" x="{W6-132}" y="252" width="92" height="54"/>'
-           f'<rect x="138" y="252" width="300" height="54" rx="14" fill="{CREAM}" stroke="{GOLD}" stroke-width="5"/>'
-           f'<text x="{W6/2}" y="291" text-anchor="middle" font-family="Montserrat" font-style="italic" font-weight="800" font-size="30" fill="#B3121B" textLength="262" lengthAdjust="spacingAndGlyphs">FOR BEGINNERS</text>'
-           f'<text x="{W6/2}" y="{ty+tile_h+40}" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="25" fill="#fff">Learn It Right. Play It Strong.</text>'
-           f'<text x="{W6/2}" y="{ty+tile_h+72}" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="12.5" letter-spacing=".8" fill="#fff">'
-           f'16 <tspan fill="{GOLD_HI}">LESSONS</tspan>  •  190 <tspan fill="{GOLD_HI}">PRACTICE PROBLEMS</tspan>  •  30-<tspan fill="{GOLD_HI}">DAY PLAN</tspan></text>'
-           f'<line x1="70" y1="{ty+tile_h+112}" x2="150" y2="{ty+tile_h+112}" stroke="{GOLD}" stroke-width="2"/>'
-           f'<line x1="{W6-150}" y1="{ty+tile_h+112}" x2="{W6-70}" y2="{ty+tile_h+112}" stroke="{GOLD}" stroke-width="2"/>'
+           f'<image class="bgl" href="{FRONT_ART}" x="0" y="{-BLEED*DPI}" width="{W6+BLEED*DPI}" height="{H9+2*BLEED*DPI}"/>'
+           f'<text x="{W6/2}" y="92" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="13.5" letter-spacing="2" fill="#fff">THE STEP-BY-STEP TRAINING METHOD</text>'
+           f'<rect x="138" y="264" width="300" height="54" rx="14" fill="{CREAM}" stroke="{GOLD}" stroke-width="5"/>'
+           f'<text x="{W6/2}" y="303" text-anchor="middle" font-family="Montserrat" font-style="italic" font-weight="800" font-size="30" fill="#B3121B" textLength="262" lengthAdjust="spacingAndGlyphs">FOR BEGINNERS</text>'
+           f'<text x="{W6/2}" y="{ty+tile_h+40}" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="25" fill="#fff">Learn It Right. Play to Win.</text>'
+           f'<text x="{W6/2}" y="{ty+tile_h+72}" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="11.5" letter-spacing=".6" fill="#fff">'
+           f'16 <tspan fill="{GOLD_HI}">LESSONS</tspan>  •  190 <tspan fill="{GOLD_HI}">PRACTICE QUESTIONS</tspan>  •  30-<tspan fill="{GOLD_HI}">DAY PLAN</tspan></text>'
+           f'<line x1="90" y1="{ty+tile_h+112}" x2="160" y2="{ty+tile_h+112}" stroke="{GOLD}" stroke-width="2"/>'
+           f'<line x1="{W6-160}" y1="{ty+tile_h+112}" x2="{W6-90}" y2="{ty+tile_h+112}" stroke="{GOLD}" stroke-width="2"/>'
            f'<text x="{W6/2}" y="{ty+tile_h+120}" text-anchor="middle" font-family="Libre Baskerville" font-size="25" fill="#fff">Claire V. Hollis</text>'
            f'{fret_border(W6, H9)}</svg>')
     return svg
 
 # --- BACK --------------------------------------------------------------------
 BULLETS = [
-    ("The rules, made simple.", "Tiles, the Charleston, Jokers, calling, and winning, with a clear picture for every step."),
-    ("15 Strong Player Habits.", "What experienced players do without thinking, taught from your very first game."),
-    ("190 practice problems,", "with full answers, so you know you've really got it."),
-    ("The Mahj Ladder.", "Five levels from Newcomer to Shark, with a checkpoint at every step."),
-    ("A 30-day training plan,", "a Final Exam, and your own Strong Player certificate."),
-    ("An original Practice Card", "to train on before you pick up this year's official card."),
+    ("Every rule, made simple:", "tiles, the card, the Charleston, calling, Jokers, and paying, with a clear picture for every step."),
+    ("15 Strong Player Habits", "that most players take years to pick up."),
+    ("190 practice questions", "with explained answers, plus a Final Exam."),
+    ("A 30-day plan:", "fifteen minutes a day, at your own pace."),
+    ("Works with every year's official card.", "Train on the book's original Practice Card, then use the Ten-Minute Card Walk on each new card."),
 ]
 
 def back():
@@ -148,19 +159,19 @@ def back():
     return f'''
 <div class="pan back" style="left:0;width:{TRIM_W+BLEED}in">
   <svg class="bg" viewBox="{-BLEED*DPI} {-BLEED*DPI} {W6+BLEED*DPI} {H9+2*BLEED*DPI}">{DEFS}
-    <rect x="-20" y="-20" width="{W6+40}" height="{H9+40}" fill="{RED_DK}"/>
-    <rect x="-20" y="-20" width="{W6+40}" height="{H9+40}" fill="url(#soft)"/>
+    <g class="bgl"><rect x="-20" y="-20" width="{W6+40}" height="{H9+40}" fill="{RED_DK}"/>
+    <rect x="-20" y="-20" width="{W6+40}" height="{H9+40}" fill="url(#soft)"/></g>
     {fret_border(W6, H9)}</svg>
-  <div class="bk" style="left:{BLEED+0.62}in;top:{BLEED+0.66}in;width:{TRIM_W-1.24}in">
-    <div class="hl">From Your First Tile<br>to Winning Hands</div>
-    <p class="lead">American Mahjong is the game everyone wants to learn. This is the book that teaches it <b>the right way</b>: one clear lesson at a time, with pictures, practice, and the habits of strong players built in from page one.</p>
+  <div class="bk" style="left:{BLEED+0.85}in;top:{BLEED+0.8}in;width:{TRIM_W-1.7}in">
+    <div class="hl">Most beginner books teach you how to play. This one teaches you how to win.</div>
+    <p class="lead">Learn American Mahjong one clear lesson at a time, with full-color tile pictures, a Drill in every chapter, and the habits strong players use <b>without thinking</b>.</p>
     <div class="card"><ul>{bl}</ul></div>
     <div class="trow">{tiles}</div>
-    <p class="bio"><b>Claire V. Hollis</b> teaches American Mahjong with one simple idea: beginners improve fastest when they learn the rules and the habits of strong players together.</p>
+    <p class="bio"><b>Claire V. Hollis</b> writes step-by-step training books for new mahjong players.</p>
   </div>
-  <div class="foot" style="left:{BLEED+0.62}in;bottom:{BLEED+0.62}in">GAMES &amp; ACTIVITIES / Board<br>
-    <span>Not affiliated with or endorsed by the National Mah Jongg League, Inc.</span></div>
-  <div class="barcode" style="right:{0.62}in;bottom:{BLEED+0.6}in">ISBN barcode</div>
+  <div class="foot" style="left:{BLEED+0.85}in;bottom:{BLEED+0.85}in">GAMES &amp; ACTIVITIES / BOARD<br>
+    <span>Not affiliated with or endorsed by the National Mah Jongg League, Inc. You will need the current official card (sold separately) to play in most groups.</span></div>
+  <div class="barcode" style="right:{0.85}in;bottom:{BLEED+0.85}in"></div>
 </div>'''
 
 # --- SPINE -------------------------------------------------------------------
@@ -172,7 +183,10 @@ def spine():
   </div>
 </div>'''
 
-def page_html(guides=False):
+BG_IMG = ""   # the whole sheet's background, flattened (set by make_bg)
+
+def page_html(guides=False, mode="final"):
+    """mode 'bg': only the background layers (to flatten); 'final': vector foreground over the flattened background."""
     fonts = D / "fonts"
     ff = lambda fam, f, w=400, st="normal": f"@font-face{{font-family:'{fam}';font-weight:{w};font-style:{st};src:url(file://{fonts}/{f})}}"
     css = "".join([ff("Alfa Slab One", "alfa-slab-one-latin-400-normal.woff2"),
@@ -180,7 +194,8 @@ def page_html(guides=False):
                    ff("Montserrat", "montserrat-latin-800-normal.woff2", 800), ff("Montserrat", "montserrat-latin-900-normal.woff2", 900),
                    ff("Montserrat", "montserrat-latin-800-italic.woff2", 800, "italic"),
                    ff("Libre Baskerville", "libre-baskerville-latin-400-normal.woff2"),
-                   ff("Libre Baskerville", "libre-baskerville-latin-700-normal.woff2", 700)])
+                   ff("Libre Baskerville", "libre-baskerville-latin-700-normal.woff2", 700),
+                   ff("Inter", "inter-latin-800-normal.woff2", 800), ff("Inter", "inter-latin-900-normal.woff2", 900)])
     css += f"""
 @page {{ size: {TOTAL_W}in {TOTAL_H}in; margin: 0; }}
 html, body {{ margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }}
@@ -189,23 +204,24 @@ html, body {{ margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: 
 .pan.front {{ left: {X_FRONT}in; }}
 .bg {{ position: absolute; inset: 0; width: 100%; height: 100%; }}
 .bk {{ position: absolute; color: #fff; font-family: Montserrat; }}
-.hl {{ font-family: 'Alfa Slab One'; font-size: 27pt; line-height: 1.08; color: {GOLD_HI}; text-shadow: 0 3px 0 #3A0000; text-align: center; }}
+.hl {{ font-family: 'Alfa Slab One'; font-size: 19pt; line-height: 1.12; color: {GOLD_HI}; text-align: center; }}
 .lead {{ font-weight: 600; font-size: 10.4pt; line-height: 1.5; text-align: center; margin: 12pt 4pt 12pt; }}
 .lead b {{ color: {GOLD_HI}; }}
-.card {{ background: {CREAM}; border: 3px solid {GOLD}; border-radius: 14px; padding: 10pt 14pt 4pt; color: #2B1B16; }}
+.card {{ background: {CREAM}; border: 3px solid {GOLD}; border-radius: 14px; padding: 10pt 14pt 4pt; color: #4E3D36; }}
 .card ul {{ list-style: none; margin: 0; padding: 0; }}
 .card li {{ position: relative; padding-left: 18pt; font-size: 9.4pt; line-height: 1.38; margin-bottom: 6pt; font-weight: 600; }}
 .card li b {{ color: #B3121B; font-weight: 800; }}
-.card li::before {{ content: "✓"; position: absolute; left: 0; top: 1pt; width: 12pt; height: 12pt; border-radius: 50%;
-  background: #B3121B; color: #fff; font-size: 7.5pt; line-height: 12pt; text-align: center; font-weight: 900; }}
+.card li::before {{ content: ""; position: absolute; left: 0; top: 1pt; width: 12pt; height: 12pt; border-radius: 50%; background: #B3121B; }}
+.card li::after {{ content: ""; position: absolute; left: 4.2pt; top: 3pt; width: 3pt; height: 6pt; border: solid #fff; border-width: 0 1.6pt 1.6pt 0; transform: rotate(45deg); }}
 .trow {{ display: flex; justify-content: center; gap: 4px; margin: 14pt 0 10pt; }}
-.bio {{ font-size: 8.8pt; line-height: 1.45; font-weight: 600; text-align: center; margin: 0 8pt; opacity: .95; }}
+.bio {{ font-size: 9pt; line-height: 1.45; font-weight: 600; text-align: center; margin: 0 8pt; }}
 .bio b {{ color: {GOLD_HI}; }}
-.foot {{ position: absolute; color: #fff; font-family: Montserrat; font-weight: 800; font-size: 7.5pt; letter-spacing: .5px; width: 2.6in; line-height: 1.5; }}
-.foot span {{ font-weight: 600; font-size: 6.2pt; opacity: .85; letter-spacing: 0; }}
-.barcode {{ position: absolute; width: 2in; height: 1.2in; background: #fff; color: #bbb; font: 600 7pt Montserrat;
-  display: flex; align-items: center; justify-content: center; }}
+.foot {{ position: absolute; color: #fff; font-family: Montserrat; font-weight: 800; font-size: 7.5pt; letter-spacing: .5px; width: 2.15in; line-height: 1.4; }}
+.foot span {{ font-weight: 700; font-size: 7.5pt; letter-spacing: 0; }}
+.barcode {{ position: absolute; width: 2in; height: 1.2in; background: #fff; }}
 .spine {{ background: linear-gradient(90deg, #4A0100, #7E0A04 50%, #4A0100); }}
+{".fret, text, .bk, .foot, .barcode, .sp-in {{ visibility: hidden; }}" if mode == "bg" else ""}
+{f".bgl {{ display: none; }} .spine {{ background: none; }} .wrap {{ background: url({BG_IMG}) 0 0 / 100% 100% no-repeat; }}" if mode == "final" else ""}
 .sp-in {{ position: absolute; transform: translate(-50%, -50%) rotate(90deg); transform-origin: 50% 50%;
   display: flex; align-items: center; justify-content: space-between; white-space: nowrap; }}
 .sp-in .st {{ font-family: 'Alfa Slab One'; font-size: 13pt; color: {GOLD_HI}; letter-spacing: .5px; }}
@@ -230,7 +246,39 @@ def render(html_name, pdf=None, png=None, width_px=None):
     await b.close();}})();"""
     subprocess.run(["node", "-e", js], check=True)
 
+FRONT_ART = ""
+
+def make_front_art():
+    """Flatten the raster art and its soft edges into one opaque 300 ppi JPEG."""
+    global FRONT_ART
+    svg = OUT / "front_art.svg"; svg.write_text(front_art())
+    png = OUT / "front_art.png"; jpg = D / "cover_src" / "front_art_300ppi.jpg"
+    w, h = round(W6 + BLEED * DPI), round(H9 + 2 * BLEED * DPI)
+    js = f"""const {{chromium}}=require('playwright');(async()=>{{const b=await chromium.launch();
+    const p=await b.newPage({{viewport:{{width:{w},height:{h}}},deviceScaleFactor:{300/96}}});
+    await p.goto('file://{svg}');await p.evaluate(()=>document.fonts.ready);
+    await p.waitForTimeout(500);await p.screenshot({{path:'{png}'}});await b.close();}})();"""
+    subprocess.run(["node", "-e", js], check=True)
+    Image.open(png).convert("RGB").save(jpg, quality=93, subsampling=0, dpi=(300, 300))
+    png.unlink(); svg.unlink()
+    FRONT_ART = f"file://{jpg}"
+
+def make_bg():
+    """Render the background layers of the whole sheet to one 300 ppi PNG (no text, no borders)."""
+    global BG_IMG
+    (OUT / "cover_bg.html").write_text(page_html(mode="bg"))
+    png = D / "cover_src" / "cover_bg_300ppi.png"
+    js = f"""const {{chromium}}=require('playwright');(async()=>{{const b=await chromium.launch();
+    const p=await b.newPage({{viewport:{{width:{round(TOTAL_W*96)},height:{round(TOTAL_H*96)}}},deviceScaleFactor:{300/96}}});
+    await p.goto('file://{OUT}/cover_bg.html');await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(500);
+    await p.screenshot({{path:'{png}'}});await b.close();}})();"""
+    subprocess.run(["node", "-e", js], check=True)
+    BG_IMG = f"file://{png}"
+    return png
+
 if __name__ == "__main__":
+    make_front_art()
+    make_bg()
     (OUT / "cover_wrap.html").write_text(page_html())
     (OUT / "cover_wrap_guides.html").write_text(page_html(guides=True))
     render("cover_wrap.html", pdf=OUT / "American_Mahjong_for_Beginners_cover_6x9.pdf")
@@ -243,8 +291,10 @@ if __name__ == "__main__":
     for pg in w.pages:
         top = float(pg.mediabox.top)
         box = RectangleObject([0, top - TOTAL_H * 72, TOTAL_W * 72, top])
-        pg.mediabox = box; pg.cropbox = box; pg.trimbox = box; pg.bleedbox = box
-    w.add_metadata({"/Title": "American Mahjong for Beginners! - cover", "/Author": "Claire V. Hollis"})
+        pg.mediabox = box; pg.cropbox = box; pg.bleedbox = box
+        b = BLEED * 72
+        pg.trimbox = RectangleObject([b, top - TOTAL_H * 72 + b, TOTAL_W * 72 - b, top - b])
+    w.add_metadata({"/Title": "American Mahjong for Beginners - cover", "/Author": "Claire V. Hollis"})
     w.write(str(pdf))
     js = f"""const {{chromium}}=require('playwright');(async()=>{{const b=await chromium.launch();
     const p=await b.newPage({{viewport:{{width:{round(TOTAL_W*96)},height:{round(TOTAL_H*96)}}},deviceScaleFactor:4}});
