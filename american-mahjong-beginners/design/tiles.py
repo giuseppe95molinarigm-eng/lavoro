@@ -1,7 +1,7 @@
 """Original SVG tile set for 'American Mahjong for Beginners'.
 Each tile: viewBox 0 0 60 82. Codes: 1B..9B, 1C..9C, 1D..9D, RD, GD, WD, N E W S, F, J, X (back)."""
 
-COL = {"B": "#2E8B57", "C": "#D1453B", "D": "#2F6DB5", "ink": "#1F2A37", "face": "#FFFDF7", "edge": "#E9E2D0"}
+COL = {"B": "#2E8B57", "C": "#D1453B", "D": "#2F6DB5", "ink": "#000000", "face": "#FFFDF7", "edge": "#E9E2D0"}
 CJK = "'WenQuanYi Zen Hei', sans-serif"
 SANS = "Inter, 'DejaVu Sans', sans-serif"
 NUM_CN = "一二三四五六七八九"
@@ -26,7 +26,7 @@ def _stick(x, y, h, w=6.5):
     c = COL["B"]
     return (f'<rect x="{x-w/2}" y="{y-h/2}" width="{w}" height="{h}" rx="{w/2}" fill="{c}"/>'
             f'<rect x="{x-w/2}" y="{y-1}" width="{w}" height="2" fill="#1d6b41"/>'
-            f'<rect x="{x-1}" y="{y-h/2+2}" width="2" height="{h-4}" fill="#fff" opacity=".35"/>')
+            f'<rect x="{x-1}" y="{y-h/2+2}" width="2" height="{h-4}" fill="#77B492"/>')
 
 def _bams(n):
     if n == 1:  # original stylised bird
@@ -55,7 +55,7 @@ def _craks(n):
             f'<text x="30" y="68" text-anchor="middle" font-family="{CJK}" font-size="25" fill="{COL["C"]}">萬</text>')
 
 def _index(txt, color):
-    return f'<text x="7" y="15" font-family="{SANS}" font-weight="800" font-size="11" fill="{color}">{txt}</text>'
+    return f'<text x="5.5" y="17" font-family="{SANS}" font-weight="900" font-size="15" fill="{color}">{txt}</text>'
 
 def tile_svg(code, w=40, back="#1F6B43", highlight=None, label=None):
     """Return an inline SVG for one tile. highlight: CSS color for a glowing outline."""
@@ -63,7 +63,7 @@ def tile_svg(code, w=40, back="#1F6B43", highlight=None, label=None):
     body = ""
     if code == "X":
         face = f'<rect x="1.5" y="1.5" width="57" height="74" rx="8" fill="{back}"/>' \
-               f'<rect x="7" y="7" width="46" height="63" rx="5" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>'
+               f'<rect x="7" y="7" width="46" height="63" rx="5" fill="none" stroke="#6D9F85" stroke-width="2"/>'
     else:
         face = f'<rect x="1.5" y="1.5" width="57" height="74" rx="8" fill="{COL["face"]}" stroke="{COL["edge"]}" stroke-width="1.2"/>'
         if len(code) == 2 and code[0].isdigit():
@@ -90,14 +90,24 @@ def tile_svg(code, w=40, back="#1F6B43", highlight=None, label=None):
         elif code == "J":
             body = (f'<path d="M30 14 L34 25 L46 25 L36 32 L40 44 L30 37 L20 44 L24 32 L14 25 L26 25 Z" fill="#F2C14E" stroke="#C99A1E" stroke-width="1"/>'
                     f'<text x="30" y="62" text-anchor="middle" font-family="{SANS}" font-weight="900" font-size="12.5" letter-spacing=".5" fill="#6D3FB0">JOKER</text>'
-                    f'<rect x="10" y="66" width="40" height="3" rx="1.5" fill="#6D3FB0" opacity=".25"/>')
+                    f'<rect x="10" y="66" width="40" height="3" rx="1.5" fill="#DACDE5"/>')
     hl = f'<rect x="-1" y="-1" width="62" height="84" rx="10" fill="none" stroke="{highlight}" stroke-width="3"/>' if highlight else ""
     lab = ""
     return (f'<svg class="tile" xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 64 86" width="{w}" height="{h:.0f}">'
             f'<rect x="1.5" y="6" width="57" height="74" rx="8" fill="{back}"/>{face}{body}{hl}</svg>')
 
-def tile_row(codes, w=40, back="#1F6B43", gap=3, group_gap=12, caption=None):
-    """codes: string like '2B 2B 2B | 4C 4C'. A trailing * highlights the tile."""
+def fit_width(codes, w, gap, group_gap, avail):
+    """Largest tile width <= w that keeps the whole row on one line within avail px."""
+    groups = [g.split() for g in codes.split("|") if g.split()]
+    n = sum(len(g) for g in groups)
+    fixed = sum(gap * (len(g) - 1) for g in groups) + group_gap * (len(groups) - 1)
+    return max(18, min(w, int((avail - fixed) / n)))
+
+def tile_row(codes, w=40, back="#1F6B43", gap=3, group_gap=12, caption=None, avail=None):
+    """codes: string like '2B 2B 2B | 4C 4C'. A trailing * highlights the tile.
+    avail: if given, shrink the tiles so the row never wraps."""
+    if avail:
+        w = fit_width(codes, w, gap, group_gap, avail)
     parts = []
     for grp in codes.split("|"):
         tiles = []
@@ -106,4 +116,4 @@ def tile_row(codes, w=40, back="#1F6B43", gap=3, group_gap=12, caption=None):
             tiles.append(tile_svg(c.rstrip("*"), w, back, hl))
         parts.append(f'<span class="tgroup" style="display:inline-flex;gap:{gap}px">{"".join(tiles)}</span>')
     cap = f'<div class="tcap">{caption}</div>' if caption else ""
-    return f'<div class="trow" style="display:flex;flex-wrap:wrap;gap:{group_gap}px;align-items:flex-end">{"".join(parts)}</div>{cap}'
+    return f'<div class="trow" style="display:flex;flex-wrap:{"nowrap" if avail else "wrap"};gap:{group_gap}px;align-items:flex-end">{"".join(parts)}</div>{cap}'

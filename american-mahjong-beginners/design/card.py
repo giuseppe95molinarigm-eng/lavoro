@@ -49,7 +49,7 @@ CARD = [
 ]
 
 # card colours: purple / orange / teal = "first, second, third suit" (NOT tile colours); black = no suit
-CARD_COLORS = {"g": "#6A3FB0", "r": "#C2550A", "b": "#0B7C84", "k": "#2B1B16"}
+CARD_COLORS = {"g": "#6A3FB0", "r": "#C2550A", "b": "#0B7C84", "k": "#000000"}
 
 def hand_by_id(hid):
     for sec, hands in CARD:
@@ -66,11 +66,23 @@ def hand_line_html(h, show_id=True, compact=False):
     return (f'<div class="cline">{idh}<span class="cgroups">{g}</span>{note_html}'
             f'<span class="cval"><b>{xc}</b> {val}</span></div>')
 
-def card_html():
-    out = ['<div class="pcard full"><div class="pcard-head"><b>THE PRACTICE CARD</b><span>Training Edition · original to this book · use the current year in Year Hands</span></div>']
-    for sec, hands in CARD:
-        out.append(f'<div class="csec">{sec}</div>')
-        out += [hand_line_html(h) for h in hands]
-    out.append('<div class="pcard-foot">X = exposures allowed · C = concealed (no exposures) · Values in points · '
-               'Same color = same suit · Black = no suit · F = Flower · D = Dragon · 0 = Soap (White Dragon) · Jokers only in groups of 3 or more</div></div>')
+def card_html(cut=False):
+    """The Practice Card as two facing pages (verso + recto). cut=True: the cut-out copy at the back."""
+    half = [CARD[:4], CARD[4:]]
+    foot = ('<div class="pcard-foot"><b>X</b> = exposures allowed · <b>C</b> = concealed (no exposures) · Values in points<br>'
+            'Same color = same suit · colors never name a suit · <b>Black</b> = no suit<br>'
+            '<b>F</b> = Flower · <b>D</b> = Dragon · <b>0</b> = Soap (White Dragon) · Jokers only in groups of 3 or more</div>')
+    sub = ("Cut-out copy · cut along the dashed line, or photocopy" if cut
+           else "Training Edition · original to this book · use the current year in Year Hands")
+    out = []
+    for k, secs in enumerate(half, start=1):
+        cls = f"pcard full half{k}" + (" cut" if cut else "")
+        if k == 1 and not cut:
+            out.append("{{CARDBLANK}}")
+        mk = '<span class="marker">§K§</span>' if k == 1 and not cut else ""
+        out.append(f'<div class="{cls}">{mk}<div class="pcard-head"><b>THE PRACTICE CARD</b><span>{sub} · {k} of 2</span></div>')
+        for sec, hands in secs:
+            out.append(f'<div class="csec">{sec}</div>')
+            out += [hand_line_html(h) for h in hands]
+        out.append((foot if k == 2 else '<div class="pcard-foot"><b>X</b> = exposures allowed · <b>C</b> = concealed · Same color = same suit · <b>Black</b> = no suit · Legend continues on the next page</div>') + "</div>")
     return "".join(out)

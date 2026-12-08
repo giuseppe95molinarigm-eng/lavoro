@@ -1,7 +1,7 @@
 """SVG diagrams for the book (theme C: Bright & Playful)."""
 from tiles import tile_svg
 
-P, A, INK, MUTE = "#B3121B", "#D4920B", "#2B1B16", "#9A8A7E"
+P, A, INK, MUTE = "#B3121B", "#D4920B", "#000000", "#9A8A7E"
 FONT = "Inter, sans-serif"
 
 def _seat_positions(cx, cy, d):
@@ -115,7 +115,7 @@ def ladder(active=0):
         on = active and i < active
         fill = P if on or not active else "#F7E1DA"
         if not active:
-            fill = ["#DDB3A6", "#D98C80", "#C9302C", "#9E1A1A", P][i]
+            fill = ["#DDB3A6", "#D98C80", "#C9302C", "#A8141B", P][i]
         s.append(f'<rect x="{x}" y="{y}" width="74" height="{h}" rx="10" fill="{fill}"/>')
         s.append(f'<text x="{x+37}" y="{y+18}" text-anchor="middle" font-family="{FONT}" font-weight="900" font-size="14" fill="#fff">{i+1}</text>')
         s.append(f'<text x="{x+37}" y="{H-6}" text-anchor="middle" font-family="{FONT}" font-weight="700" font-size="10" fill="{INK}">{n}</text>')
@@ -126,8 +126,8 @@ def joker_swap():
     t = lambda c, w=40: tile_svg(c, w, P)
     return (f'<div class="fig-swap"><div class="swap-col"><div class="swap-lab">Sam\'s exposure on the table</div>'
             f'<div class="tiles-inline">{t("5D")}{t("5D")}{t("J",40).replace("<svg", "<svg style=\'outline:3px solid #D4920B;border-radius:6px\'")}</div></div>'
-            f'<div class="swap-arrow">⇄</div>'
-            f'<div class="swap-col"><div class="swap-lab">Your natural tile</div><div class="tiles-inline">{t("5D")}</div></div></div>'
+            f'<div class="swap-arrow"><svg width="44" height="30" viewBox="0 0 44 30"><path d="M4 9H36M28 2L37 9L28 16M40 21H8M16 14L7 21L16 28" fill="none" stroke="#D4920B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>'
+            f'<div class="swap-col"><div class="swap-lab">Your real tile</div><div class="tiles-inline">{t("5D")}</div></div></div>'
             f'<div class="tcap">On your turn, put your 5 Dot on Sam\'s exposure and take the Joker into your rack.</div>')
 
 FIGS = {"seating": seating, "wall": wall, "charleston1": lambda: charleston(1), "charleston2": lambda: charleston(2),

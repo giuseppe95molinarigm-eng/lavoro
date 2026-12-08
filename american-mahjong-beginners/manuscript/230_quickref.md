@@ -22,8 +22,8 @@ Every hand = **14 tiles**. Same color = same suit; colors never name a suit. Bla
 <div class="qref" markdown="1">
 
 ### The Charleston
-**First (required):** Right → Across → Left (blind pass allowed on Left).
-**Second (optional, anyone can stop it):** Left → Across → Right (blind pass allowed on Right).
+**First (required):** Right › Across › Left (blind pass allowed on Left).
+**Second (optional, anyone can stop it):** Left › Across › Right (blind pass allowed on Right).
 **Courtesy:** 0–3 tiles with the player across. The lower number wins.
 3 tiles per pass. **Never pass Jokers.**
 
@@ -32,7 +32,7 @@ Every hand = **14 tiles**. Same color = same suit; colors never name a suit. Bla
 <div class="qref" markdown="1">
 
 ### Your turn
-Draw → rack → **Joker scan** → discard and name it. Play moves to the **right**.
+Draw › rack › **Joker scan** › discard and name it. Play moves to the **right**.
 **Call** a discard only for a pung, kong, or quint (X hands) or for Mahjong. Mahjong beats an exposure; otherwise, the next player in turn wins the call.
 
 </div>

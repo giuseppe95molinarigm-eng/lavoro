@@ -17,8 +17,20 @@ MEANDER = ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'>"
            "<path d='M1 1H23M1 23H23M4 20V4H20V17H8V8H16V13H12' fill='none' stroke='%23E8B21A' stroke-width='2'/></svg>")
 LEVELS = ["Newcomer", "Player", "Contender", "Strong Player", "Shark"]
 
-BOX = {"habit": "★ Strong Player Habit", "trap": "⚠ Beginner Trap", "key": "● Key Idea", "drill": "✎ Drill",
-       "check": "✔ Checkpoint", "tip": "♥ Table Tip", "rule": "§ The Rule", "example": "▶ Example"}
+BOX = {"habit": "Strong Player Habit", "trap": "Beginner Trap", "key": "Key Idea", "drill": "Drill",
+       "check": "Checkpoint", "tip": "Table Tip", "rule": "The Rule", "example": "Example"}
+# usable row widths in CSS px (text block 4.7in = 451px)
+AVAIL = {"body": 445, "box": 398, "list": 372}
+
+def box_label(kind, title):
+    label = BOX.get(kind, kind)
+    if not title:
+        return label
+    if kind == "habit":
+        return f"{label} {title}"
+    if kind == "drill":
+        return f"Drill {title}" if re.match(r"^[0-9A-Z]{1,2}\b", title) and not title.startswith("Part") else title
+    return f"{label}: {title}"
 
 def parse_front(txt):
     meta = {}
@@ -36,42 +48,53 @@ def parse_front(txt):
     return meta, txt
 
 def tokens(text):
+    # work out, line by line, how wide a tile row may be (body, inside a box, inside a list in a box)
+    ctx, out_lines = "body", []
+    for line in text.split("\n"):
+        if re.match(r"^:::\w+", line): ctx = "box"
+        elif line.strip() == ":::": ctx = "body"
+        here = "list" if ctx == "box" and re.match(r"^\s*(\d+\.|-)\s", line) else ctx
+        out_lines.append(line.replace("{{", "{{" + here + "|") if "{{" in line else line)
+        # lists need a blank line before them to be parsed as lists
+        if len(out_lines) > 1 and re.match(r"^(\d+\.|-)\s", line) and out_lines[-2].strip() and not re.match(r"^(\d+\.|-)\s|^:::|^<", out_lines[-2]) and not out_lines[-2].startswith("    "):
+            out_lines.insert(len(out_lines) - 1, "")
+    text = "\n".join(out_lines)
     def tiles(m):
-        size = int(m.group(1) or 34)
-        body = m.group(2)
+        av, size, body = AVAIL[m.group(1)], int(m.group(2) or 34), m.group(3)
         codes, _, cap = body.partition("::")
         codes = codes.replace("/", "|")
-        return f'\n<div class="fig tiles">{tile_row(codes.strip(), size, BACK, gap=3, group_gap=14, caption=H.escape(cap.strip()) if cap.strip() else None)}</div>\n'
+        return f'\n<div class="fig tiles">{tile_row(codes.strip(), size, BACK, gap=3, group_gap=12, caption=H.escape(cap.strip()) if cap.strip() else None, avail=av)}</div>\n'
     def rack(m):
-        body = m.group(1)
+        av, body = AVAIL[m.group(1)] - 22, m.group(2)
         codes, _, cap = body.partition("::")
         codes = codes.replace("/", "|")
         c = f'<div class="tcap">{H.escape(cap.strip())}</div>' if cap.strip() else ""
-        return f'\n<div class="fig"><div class="rack">{tile_row(codes.strip(), 29, BACK, gap=2, group_gap=9)}</div>{c}</div>\n'
+        return f'\n<div class="fig"><div class="rack">{tile_row(codes.strip(), 30, BACK, gap=2, group_gap=8, avail=av)}</div>{c}</div>\n'
     def fig(m):
-        name, _, cap = m.group(1).partition("::")
+        name, _, cap = m.group(2).partition("::")
         c = f'<div class="tcap">{H.escape(cap.strip())}</div>' if cap.strip() else ""
         return f'\n<div class="fig diagram">{FIGS[name.strip()]()}{c}</div>\n'
     def hand(m):
-        ids = [x.strip() for x in m.group(1).split(",")]
+        ids = [x.strip() for x in m.group(2).split(",")]
         return '\n<div class="pcard mini">' + "".join(hand_line_html(hand_by_id(i)[1]) for i in ids) + '</div>\n'
     def itiles(m):
-        size = int(m.group(1) or 26)
-        return f'<span class="itiles">{tile_row(m.group(2).replace("/", "|").strip(), size, BACK, gap=2, group_gap=8).replace("<div", "<span").replace("</div>", "</span>")}</span>'
-    text = re.sub(r"\{\{itiles(?:@(\d+))?:\s*(.+?)\}\}", itiles, text)
-    text = re.sub(r"\{\{tiles(?:@(\d+))?:\s*(.+?)\}\}", tiles, text)
-    text = re.sub(r"\{\{rack:\s*(.+?)\}\}", rack, text)
-    text = re.sub(r"\{\{fig:\s*(.+?)\}\}", fig, text)
-    text = re.sub(r"\{\{hand:\s*(.+?)\}\}", hand, text)
-    text = text.replace("{{card}}", "\n" + card_html() + "\n")
+        av, size = AVAIL[m.group(1)], int(m.group(2) or 27)
+        return f'<span class="itiles">{tile_row(m.group(3).replace("/", "|").strip(), size, BACK, gap=2, group_gap=7, avail=av).replace("<div", "<span").replace("</div>", "</span>")}</span>'
+    C = r"\{\{(body|box|list)\|"
+    text = re.sub(C + r"itiles(?:@(\d+))?:\s*(.+?)\}\}", itiles, text)
+    text = re.sub(C + r"tiles(?:@(\d+))?:\s*(.+?)\}\}", tiles, text)
+    text = re.sub(C + r"rack:\s*(.+?)\}\}", rack, text)
+    text = re.sub(C + r"fig:\s*(.+?)\}\}", fig, text)
+    text = re.sub(C + r"hand:\s*(.+?)\}\}", hand, text)
+    text = re.sub(C + r"card\}\}", lambda m: "\n" + card_html() + "\n", text)
+    text = re.sub(C + r"cardcut\}\}", lambda m: "\n" + card_html(cut=True) + "\n", text)
     # boxes
     out, lines, i = [], text.split("\n"), 0
     for line in lines:
         m = re.match(r"^:::(\w+)\s*(.*)$", line)
         if m:
             kind, title = m.group(1), m.group(2).strip()
-            label = BOX.get(kind, kind)
-            t = f"{label}{': ' + title if title else ''}" if kind not in ("habit",) else (f"{label} {title}" if title else label)
+            t = box_label(kind, title)
             out.append(f'\n<div class="box {kind}" markdown="1">\n<div class="bt">{H.escape(t)}</div>\n')
         elif line.strip() == ":::":
             out.append("\n</div>\n")
@@ -93,9 +116,49 @@ def opener(meta, idx):
             f'<div class="oin"><span class="marker">§S{idx}§</span><div class="pill">CHAPTER {num}</div><h1>{H.escape(title)}</h1>{lv}{lrn}</div></section>')
 
 def part_page(meta, idx):
-    return (f'<section class="partpage" id="s{idx}"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b4"></div>'
-            f'<div class="pin"><span class="marker">§S{idx}§</span><div class="pill">PART {H.escape(meta.get("num",""))}</div>'
-            f'<h1>{H.escape(meta.get("title",""))}</h1><p>{H.escape(meta.get("subtitle",""))}</p></div></section>')
+    return (f'<section class="partpage" id="s{idx}"><div class="band"></div><div class="fret"></div>'
+            f'<div class="ptitle"><span class="marker">§S{idx}§</span><div class="pill">PART {H.escape(meta.get("num",""))}</div>'
+            f'<h1>{H.escape(meta.get("title",""))}</h1></div><div class="psub">{H.escape(meta.get("subtitle",""))}</div></section>')
+
+# Index: term -> regex searched in the text of each page (book body only)
+INDEX_TERMS = {
+ "Answer Key": r"Answer Key", "Bams": r"\bBams?\b", "blind pass": r"blind pass", "calling a discard": r"\bcall(ing|ed|s)?\b",
+ "Charleston": r"Charleston", "Charleston, Second": r"Second Charleston", "concealed (C) hands": r"\bconcealed\b",
+ "courtesy pass": r"courtesy pass", "Craks": r"\bCraks?\b", "dead hand": r"dead hand|hand is dead", "dead tile": r"dead tile",
+ "defense": r"\bdefense\b", "dice": r"\bdice\b", "discard": r"\bdiscard", "Dots": r"\bDots?\b", "Dragons": r"Dragon",
+ "East (dealer)": r"\bEast\b", "exposed (X) hands": r"\bexposed\b", "exposure": r"\bexposures?\b", "Fit Count": r"Fit Count",
+ "Flowers": r"Flowers?", "hot wall": r"hot wall", "house rules": r"house rules?", "jokerless": r"jokerless",
+ "Joker exchange": r"swap|Joker exchange", "Jokers": r"Jokers?", "kong": r"\bkongs?\b", "Mahj Ladder": r"Mahj Ladder",
+ "Mahjong in error": r"Mahjong in error|by mistake", "misnamed discards": r"misname|names? a discard wrongly",
+ "NEWS": r"\bNEWS\b", "official card": r"official card", "pair": r"\bpairs?\b", "Pairs and Singles hands": r"Pairs and Singles",
+ "payment": r"\bpays?\b|payment", "Practice Card": r"Practice Card", "pung": r"\bpungs?\b", "quint": r"\bquints?\b",
+ "rack": r"\bracks?\b", "self-drawn": r"self-drawn|drew it yourself", "sextet": r"sextet", "Soap (White Dragon)": r"\bSoaps?\b",
+ "solo game": r"solo game", "Strong Player Habits": r"Strong Player Habit", "Two-Hand Rule": r"Two-Hand Rule",
+ "wall": r"\bwall\b", "wall game": r"wall game", "Winds": r"\bWinds?\b", "year hands": r"[Yy]ear hand",
+}
+BODY_RANGE = [0, 0]   # first and last page indexed (set in main)
+
+def ranges(nums):
+    out, i = [], 0
+    while i < len(nums):
+        j = i
+        while j + 1 < len(nums) and nums[j + 1] == nums[j] + 1: j += 1
+        out.append(f"{nums[i]}–{nums[j]}" if j > i else str(nums[i])); i = j + 1
+    return ", ".join(out)
+
+def index_md(pages_text):
+    lo, hi = BODY_RANGE
+    rows, letter = [], ""
+    for term in sorted(INDEX_TERMS, key=str.lower):
+        rx = re.compile(INDEX_TERMS[term])
+        hits = [p for p in sorted(pages_text) if lo <= p <= hi and rx.search(pages_text[p])]
+        if len(hits) > 14:   # very common terms: keep the pages where they're used most
+            cnt = {p: len(rx.findall(pages_text[p])) for p in hits}
+            hits = sorted(sorted(hits, key=lambda p: -cnt[p])[:10])
+        if term[0].upper() != letter:
+            letter = term[0].upper(); rows.append(f'<p class="il">{letter}</p>')
+        rows.append(f"<p>{H.escape(term)}, {ranges(hits) if hits else '–'}</p>")
+    return '<div class="index" markdown="0">' + "\n".join(rows) + "</div>"
 
 BREAKS_FILE = ROOT / "design" / "breaks.json"
 TAGS = []    # tag of each marker (h2, h3, drill)
@@ -124,23 +187,43 @@ def keep_with_next(html, fname):
     n = len(HEADS); HEADS.append(f"{fname}#END"); TAGS.append("end")
     return html + f'<span class="marker">§H{n}§</span>'
 
-def build_html(pages=None):
+RECTO_KINDS = ("part", "chapter")
+CARD_INTRO = ('<div class="cardintro"><div class="pill">THE PRACTICE CARD</div><h2>Your card, at a glance</h2>'
+  '<p>The next two pages show the complete Practice Card: 25 hands in nine sections. Lay the book open on the table, '
+  'and the whole card is in front of you.</p>'
+  '<p>Every lesson, Drill, and exam question in this book uses this card. A cut-out copy is at the very back of the book, '
+  'so you can keep it beside your rack while you practice.</p>'
+  '<div class="ci-legend"><div><b>X</b> exposures allowed</div><div><b>C</b> concealed</div>'
+  '<div><b style="color:#6A3FB0">purple</b> · <b style="color:#C2550A">orange</b> · <b style="color:#0B7C84">teal</b> = first, second, third suit</div>'
+  '<div><b>black</b> = no suit (Winds, Flowers, Soap as zero)</div></div></div>')
+RECTO_MATTER = ("how_to_use", "official", "glossary", "answers", "index", "cardcopy")
+BLANKS = set()   # section indexes (or "card") preceded by a blank page, so they start on the correct side
+
+def build_html(pages=None, pages_text=None, final=False):
     HEADS.clear(); TAGS.clear()
     files = sorted(MS.glob("*.md"))
     sections, toc = [], []
     for idx, f in enumerate(files):
         meta, body = parse_front(f.read_text())
+        if idx in BLANKS:
+            sections.append('<section class="blankpg"></section>')
         kind = meta.get("kind", "chapter")
         if kind == "part":
             sections.append(part_page(meta, idx))
-            toc.append(("part", f'Part {meta.get("num")} · {meta.get("title")}', idx))
+            toc.append(("part", f'Part {meta.get("num","").title()} · {meta.get("title")}', idx))
             continue
         if kind == "chapter":
-            sections.append(opener(meta, idx) + f'<section class="body">{keep_with_next(md(body), f.stem)}</section>')
+            sections.append(opener(meta, idx) + f'<section class="body m-{f.stem.split("_", 1)[1]}">{keep_with_next(md(body), f.stem)}</section>')
             toc.append(("ch", f'{meta.get("num")}. {meta.get("title")}', idx))
+        elif kind == "cardcopy":
+            sections.append(f'<section class="cardcopy" id="s{idx}"><span class="marker">§S{idx}§</span>{md(body)}</section>')
+            toc.append(("m", meta.get("title", ""), idx))
         else:  # front/back matter with plain heading
             title = meta.get("title", "")
-            sections.append(f'<section class="matter" id="s{idx}"><span class="marker">§S{idx}§</span><h1 class="mh">{H.escape(title)}</h1>{keep_with_next(md(body), f.stem)}</section>')
+            if f.stem.endswith("_index"):
+                body = index_md(pages_text or {})
+            slug = f.stem.split("_", 1)[1]
+            sections.append(f'<section class="matter m-{slug}" id="s{idx}"><span class="marker">§S{idx}§</span><h1 class="mh">{H.escape(title)}</h1>{keep_with_next(md(body), f.stem)}</section>')
             if meta.get("toc", "yes") != "no":
                 toc.append(("m", title, idx))
     pages = pages or {}
@@ -149,13 +232,38 @@ def build_html(pages=None):
     css = (ROOT / "design" / "book.css").read_text().replace("url(fonts/", f"url(file://{ROOT}/design/fonts/")
     css = f':root {{ --meander: url("data:image/svg+xml;utf8,{MEANDER}"); }}\n' + css
     front = (ROOT / "design" / "front.html").read_text().replace("{{TOC}}", toc_html)
-    return f"<!doctype html><html><head><meta charset='utf-8'><title>American Mahjong for Beginners!</title><meta name='author' content='Claire V. Hollis'><style>{css}</style></head><body>{front}{''.join(sections)}</body></html>"
+    sections = [x.replace("{{CARDBLANK}}", CARD_INTRO if "card" in BLANKS else "") for x in sections]
+    if final:
+        sections = [re.sub(r'<span class="marker">(?:§[SH]\d+§|§K§)</span>', "", x) for x in sections]
+    return f"<!doctype html><html><head><meta charset='utf-8'><title>American Mahjong for Beginners</title><meta name='author' content='Claire V. Hollis'><style>{css}</style></head><body>{front}{''.join(sections)}</body></html>"
 
 def render(html_path, pdf_path):
     js = f"""const {{chromium}}=require('playwright');(async()=>{{const b=await chromium.launch();const p=await b.newPage();
     await p.goto('file://{html_path}');await p.waitForTimeout(500);
     await p.pdf({{path:'{pdf_path}',preferCSSPageSize:true,printBackground:true}});await b.close();}})();"""
     subprocess.run(["node", "-e", js], check=True)
+
+def recto_targets(files):
+    out = []
+    for idx, f in enumerate(files):
+        kind = parse_front(f.read_text())[0].get("kind", "chapter")
+        if kind in RECTO_KINDS or kind == "cardcopy" or f.stem.split("_", 1)[1] in RECTO_MATTER:
+            out.append(idx)
+    return out
+
+def fix_sides(pages, card_page, files):
+    """Choose blank pages so every target starts recto (odd) and the card's first half starts verso (even)."""
+    targets = [(pages[i], i, 1) for i in recto_targets(files) if i in pages]
+    if card_page: targets.append((card_page, "card", 0))
+    targets.sort(key=lambda t: t[0])
+    # page each target would have with no blank pages at all
+    P = lambda b: card_page if b == "card" else pages[b]
+    base = [(pg - sum(1 for b in BLANKS if P(b) <= pg), key, want) for pg, key, want in targets]
+    new, shift = set(), 0
+    for pg, key, want in base:
+        if (pg + shift) % 2 != want:
+            new.add(key); shift += 1
+    return new
 
 def find_pages(pdf_path):
     n = int(re.search(r"Pages:\s+(\d+)", subprocess.run(["pdfinfo", pdf_path], capture_output=True, text=True).stdout).group(1))
@@ -164,11 +272,12 @@ def find_pages(pdf_path):
         t = subprocess.run(["pdftotext", "-f", str(p), "-l", str(p), pdf_path, "-"], capture_output=True, text=True).stdout
         for m in re.finditer(r"§S(\d+)§", t):
             pages.setdefault(int(m.group(1)), p)
+        if "§K§" in t: pages.setdefault("card", p)
     return pages, n
 
 # A heading whose top is less than this far above the bottom of the text area,
 # and whose section runs on to the next page, is "stranded": move it to the next page.
-PAGE_H, TEXT_BOTTOM, MIN_ROOM = 648, 648 - 0.72 * 72, 1.55 * 72
+PAGE_H, TEXT_BOTTOM, MIN_ROOM = 666, 666 - 0.86 * 72, 1.55 * 72
 
 def stranded(pdf_path):
     out = subprocess.run(["pdftotext", "-bbox", pdf_path, "-"], capture_output=True, text=True).stdout
@@ -191,12 +300,32 @@ def stranded(pdf_path):
             bad.append((key, pg))
     return bad
 
+def page_texts(pdf_path, n):
+    t = subprocess.run(["pdftotext", pdf_path, "-"], capture_output=True, text=True).stdout
+    return {i + 1: x for i, x in enumerate(t.split("\f")[:n])}
+
+def finish(pdf):
+    """Per-page TrimBox (bleed on the outside edge), blank pages without content, even page count, metadata."""
+    from pypdf import PdfWriter
+    from pypdf.generic import RectangleObject
+    w = PdfWriter(clone_from=str(pdf))
+    if len(w.pages) % 2:
+        w.add_blank_page(width=441, height=666)
+    for i, pg in enumerate(w.pages, start=1):
+        pg.mediabox = RectangleObject([0, 0, 441, 666])
+        pg.bleedbox = RectangleObject([0, 0, 441, 666])
+        pg.trimbox = RectangleObject([0, 9, 432, 657] if i % 2 else [9, 9, 441, 657])
+    w.add_metadata({'/Title': 'American Mahjong for Beginners', '/Author': 'Claire V. Hollis',
+                    '/Subject': 'Learn It Right. Play to Win.'})
+    w.write(str(pdf))
+    return len(w.pages)
+
 if __name__ == "__main__":
     hp = OUT / "book.html"
     pdf = OUT / "American_Mahjong_for_Beginners_interior.pdf"
     hp.write_text(build_html()); render(hp, pdf)
     if "--fix-breaks" in sys.argv:
-        for _ in range(40):
+        for _ in range(60):
             bad = stranded(str(pdf))
             if not bad: break
             br = json.loads(BREAKS_FILE.read_text()) if BREAKS_FILE.exists() else []
@@ -204,14 +333,19 @@ if __name__ == "__main__":
             BREAKS_FILE.write_text(json.dumps(br, indent=1))
             print("moved to next page:", bad)
             hp.write_text(build_html()); render(hp, pdf)
-    pages, n = find_pages(str(pdf))
-    hp.write_text(build_html(pages)); render(hp, pdf)
-    pages2, n = find_pages(str(pdf))
-    if pages2 != pages:
-        hp.write_text(build_html(pages2)); render(hp, pdf)
+    files = sorted(MS.glob("*.md"))
+    first = next(i for i, f in enumerate(files) if f.stem.endswith("_ch01"))
+    gloss = next(i for i, f in enumerate(files) if f.stem.endswith("_glossary"))
+    prev = None
+    for _ in range(10):
+        pages, n = find_pages(str(pdf))
+        texts = page_texts(str(pdf), n)
+        BODY_RANGE[:] = [pages.get(first, 1), pages.get(gloss, n) - 1]
+        nb = fix_sides(pages, pages.get("card"), files)
+        if (pages, n) == prev and nb == BLANKS: break
+        prev = (pages, n)
+        BLANKS.clear(); BLANKS.update(nb)
+        hp.write_text(build_html(pages, texts)); render(hp, pdf)
     print("pages:", n, "| stranded headings left:", stranded(str(pdf)))
-    from pypdf import PdfWriter
-    w = PdfWriter(clone_from=str(pdf))
-    w.add_metadata({'/Title': 'American Mahjong for Beginners!', '/Author': 'Claire V. Hollis',
-                    '/Subject': 'Learn It Right. Play It Strong.'})
-    w.write(str(pdf))
+    hp.write_text(build_html(pages, texts, final=True)); render(hp, pdf)
+    print("final pages (even):", finish(pdf))

@@ -82,9 +82,9 @@ Before you start, check every statement that is true for you today. If none of t
 - I know when to stop chasing my hand and play defense.
 :::
 
-**0–2 checks:** Perfect. You're exactly who this book was written for. Start at Chapter 1.
-**3–5 checks:** You know the basics. Read Part One quickly, but do every Drill. That's where the habits are.
-**6–8 checks:** Take the Level 2 Test at the end of Chapter 7. If you pass, jump to Part Two.
+- **0–2 checks:** Perfect. You're exactly who this book was written for. Start at Chapter 1.
+- **3–5 checks:** You know the basics. Read Part One quickly, but do every Drill. That's where the habits are.
+- **6–8 checks:** Take the Level 2 Test at the end of Chapter 7. If you pass, jump to Part Two.
 
 Wherever you start, come back to this page when you finish the book. Every box will be checked, and you'll be a very different player.
 
