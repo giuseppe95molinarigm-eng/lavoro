@@ -59,6 +59,8 @@ That's why this book uses its own **Practice Card**. It's built with the same ki
 
 When you're ready, the chapter *From the Practice Card to the Official Card* shows you how to apply everything you've learned to each new year's official card in about ten minutes. You'll want your own copy of the official card to play in most groups.
 
+Keep the Practice Card close while you read. It's printed in full in Chapter 3, and you'll come back to it again and again. Everything you practice on it works the same way on any year's card.
+
 ## What You Need
 
 - This book and a pencil

@@ -97,7 +97,35 @@ def part_page(meta, idx):
             f'<div class="pin"><span class="marker">§S{idx}§</span><div class="pill">PART {H.escape(meta.get("num",""))}</div>'
             f'<h1>{H.escape(meta.get("title",""))}</h1><p>{H.escape(meta.get("subtitle",""))}</p></div></section>')
 
+BREAKS_FILE = ROOT / "design" / "breaks.json"
+TAGS = []    # tag of each marker (h2, h3, drill)
+YS = {}
+HEADS = []   # keys of headings / drill boxes, in document order (index = marker number)
+
+def keep_with_next(html, fname):
+    """Tag every h2/h3 and Drill box with an invisible marker so the PDF can be checked
+    for headings stranded at the bottom of a page; force a page break on those listed in breaks.json."""
+    breaks = set(json.loads(BREAKS_FILE.read_text())) if BREAKS_FILE.exists() else set()
+    seen = {}
+    def sub(m):
+        tag, attrs, inner = m.group(1), m.group(2) or "", m.group(3)
+        text = re.sub(r"<[^>]+>", "", inner)[:60]
+        slug = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+        seen[slug] = seen.get(slug, 0) + 1
+        key = f"{fname}#{slug}" + (f"~{seen[slug]}" if seen[slug] > 1 else "")
+        n = len(HEADS); HEADS.append(key); TAGS.append(tag)
+        pb = " pb" if key in breaks else ""
+        mk = f'<span class="marker">§H{n}§</span>'
+        if tag == "drill":
+            return f'<div class="box drill{pb}"{attrs}>{mk}{inner}'
+        return f'<{tag} class="kw{pb}"{attrs}>{mk}{inner}</{tag}>'
+    html = re.sub(r'<(h2|h3)()>(.*?)</\1>', sub, html, flags=re.S)
+    html = re.sub(r'<div class="box (drill)"()>(\s*<div class="bt">)', lambda m: sub(type("M", (), {"group": lambda self, i: (None, m.group(1), m.group(2), m.group(3))[i]})()), html)
+    n = len(HEADS); HEADS.append(f"{fname}#END"); TAGS.append("end")
+    return html + f'<span class="marker">§H{n}§</span>'
+
 def build_html(pages=None):
+    HEADS.clear(); TAGS.clear()
     files = sorted(MS.glob("*.md"))
     sections, toc = [], []
     for idx, f in enumerate(files):
@@ -108,11 +136,11 @@ def build_html(pages=None):
             toc.append(("part", f'Part {meta.get("num")} · {meta.get("title")}', idx))
             continue
         if kind == "chapter":
-            sections.append(opener(meta, idx) + f'<section class="body">{md(body)}</section>')
+            sections.append(opener(meta, idx) + f'<section class="body">{keep_with_next(md(body), f.stem)}</section>')
             toc.append(("ch", f'{meta.get("num")}. {meta.get("title")}', idx))
         else:  # front/back matter with plain heading
             title = meta.get("title", "")
-            sections.append(f'<section class="matter" id="s{idx}"><span class="marker">§S{idx}§</span><h1 class="mh">{H.escape(title)}</h1>{md(body)}</section>')
+            sections.append(f'<section class="matter" id="s{idx}"><span class="marker">§S{idx}§</span><h1 class="mh">{H.escape(title)}</h1>{keep_with_next(md(body), f.stem)}</section>')
             if meta.get("toc", "yes") != "no":
                 toc.append(("m", title, idx))
     pages = pages or {}
@@ -138,16 +166,50 @@ def find_pages(pdf_path):
             pages.setdefault(int(m.group(1)), p)
     return pages, n
 
+# A heading whose top is less than this far above the bottom of the text area,
+# and whose section runs on to the next page, is "stranded": move it to the next page.
+PAGE_H, TEXT_BOTTOM, MIN_ROOM = 648, 648 - 0.72 * 72, 1.55 * 72
+
+def stranded(pdf_path):
+    out = subprocess.run(["pdftotext", "-bbox", pdf_path, "-"], capture_output=True, text=True).stdout
+    pos = {}
+    for pg, page in enumerate(out.split("<page ")[1:], start=1):
+        for m in re.finditer(r'yMin="([\d.]+)"[^>]*>([^<]*)</word>', page):
+            for k in re.finditer(r"§H(\d+)§", m.group(2)):
+                pos.setdefault(int(k.group(1)), (pg, float(m.group(1))))
+    bad = []
+    for i, key in enumerate(HEADS):
+        if key.endswith("#END") or i not in pos or i + 1 not in pos:
+            continue
+        (pg, y), (pg2, _) = pos[i], pos[i + 1]
+        room = 0.9 * 72 if key.startswith("250_answers") else MIN_ROOM
+        if pg2 > pg and TEXT_BOTTOM - y < room:
+            # an h3 right under its h2 (same page, close above): move the h2 with it
+            j = i - 1
+            if TAGS[i] == "h3" and j in pos and TAGS[j] == "h2" and pos[j][0] == pg and y - pos[j][1] < 1.3 * 72:
+                key = HEADS[j]
+            bad.append((key, pg))
+    return bad
+
 if __name__ == "__main__":
     hp = OUT / "book.html"
     pdf = OUT / "American_Mahjong_for_Beginners_interior.pdf"
     hp.write_text(build_html()); render(hp, pdf)
+    if "--fix-breaks" in sys.argv:
+        for _ in range(40):
+            bad = stranded(str(pdf))
+            if not bad: break
+            br = json.loads(BREAKS_FILE.read_text()) if BREAKS_FILE.exists() else []
+            br += [k for k, _ in bad[:1] if k not in br]  # one at a time: each move shifts what follows
+            BREAKS_FILE.write_text(json.dumps(br, indent=1))
+            print("moved to next page:", bad)
+            hp.write_text(build_html()); render(hp, pdf)
     pages, n = find_pages(str(pdf))
     hp.write_text(build_html(pages)); render(hp, pdf)
     pages2, n = find_pages(str(pdf))
     if pages2 != pages:
         hp.write_text(build_html(pages2)); render(hp, pdf)
-    print("pages:", n)
+    print("pages:", n, "| stranded headings left:", stranded(str(pdf)))
     from pypdf import PdfWriter
     w = PdfWriter(clone_from=str(pdf))
     w.add_metadata({'/Title': 'American Mahjong for Beginners!', '/Author': 'Claire V. Hollis',

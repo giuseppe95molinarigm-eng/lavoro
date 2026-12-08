@@ -165,3 +165,4 @@ tr:nth-child(even) td { background: #FDF7F2; }
 .pcard.full .cnote { font-size: 6.6pt; line-height: 1.15; }
 .pcard.full .cgroups { font-size: 9.8pt; }
 .pcard.full .pcard-foot { font-size: 6.6pt; }
+.kw.pb, .box.drill.pb { break-before: page; }
